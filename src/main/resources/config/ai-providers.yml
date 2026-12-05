@@ -1,0 +1,44 @@
+ai:
+  application-name: ai-provider-manager
+  mode: AUTO_FAILOVER
+
+  storage:
+    type: MEMORY
+
+  streaming:
+    enabled: true
+
+  failover:
+    enabled: true
+    max-attempts: 10
+    retry-delay-seconds: 2
+    rate-limit-cooldown-seconds: 30
+
+  providers:
+    - id: openai-account-1
+      provider: OPENAI
+      enabled: true
+      priority: 1
+      api-key: ${OPENAI_API_KEY_1}
+      model: gpt-4.1-mini
+
+    - id: openai-account-2
+      provider: OPENAI
+      enabled: true
+      priority: 2
+      api-key: ${OPENAI_API_KEY_2}
+      model: gpt-4.1-mini
+
+    - id: gemini-account-1
+      provider: GEMINI
+      enabled: true
+      priority: 3
+      api-key: ${GEMINI_API_KEY_1}
+      model: gemini-2.5-flash
+
+    - id: claude-account-1
+      provider: CLAUDE
+      enabled: true
+      priority: 4
+      api-key: ${ANTHROPIC_API_KEY_1}
+      model: claude-sonnet-4-5

@@ -1,0 +1,16 @@
+services:
+  ai-provider-orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-provider-orchestrator
+    ports:
+      - "8080:8080"
+    environment:
+      OPENAI_API_KEY_1: ${OPENAI_API_KEY_1} OPENAI_API_KEY_2:${OPENAI_API_KEY_2:-}
+      GEMINI_API_KEY_1: ${GEMINI_API_KEY_1} ANTHROPIC_API_KEY_1:${ANTHROPIC_API_KEY_1}
+      AI_CONFIG_PATH: /app/config/ai-providers.yml
+    volumes:
+      # Mount local YAML config so hot-reload picks up edits immediately
+      - ./config:/app/config:ro
+    restart: unless-stopped

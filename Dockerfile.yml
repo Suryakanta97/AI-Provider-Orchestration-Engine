@@ -1,0 +1,34 @@
+# Stage 1: Build with Maven and JDK 17
+FROM maven:3.9.9-eclipse-temurin-17 AS builder
+
+WORKDIR /workspace
+  
+  # Cache Maven dependencies first
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
+  
+  # Copy source and build the Spring Boot executable JAR
+COPY src ./src
+RUN mvn clean package -DskipTests -B
+  
+  # Stage 2: Lightweight JRE 17 Runtime
+FROM eclipse-temurin:17-jre-jammy
+
+WORKDIR /app
+  
+  # Create a non-root user for security
+RUN groupadd -r appgroup && useradd -r -g appgroup appuser
+  
+  # Copy the Spring Boot executable JAR produced by spring-boot-maven-plugin
+COPY --from=builder /workspace/target/*-boot.jar /app/app.jar
+  
+  # Default external config directory (mounted at runtime)
+RUN mkdir -p /app/config && chown -R appuser:appgroup /app
+USER appuser
+
+EXPOSE 8080
+
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+ENV AI_CONFIG_PATH="/app/config/ai-providers.yml"
+
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar --ai.config-path=$AI_CONFIG_PATH"]
