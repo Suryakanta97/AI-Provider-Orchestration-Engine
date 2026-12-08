@@ -47,8 +47,8 @@ public class ProviderHealthManager {
         states.values().forEach(AccountState::reset);
     }
 
-    public List> snapshot() {
-        List> list = new ArrayList<>();
+    public List snapshot() {
+        List list = new ArrayList<>();
         for (AccountState s : states.values()) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("provider", s.getProviderId());

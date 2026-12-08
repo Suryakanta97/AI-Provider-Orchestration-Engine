@@ -3,6 +3,7 @@ package com.ai.orchestrator.gateway;
 import com.ai.orchestrator.AIClient;
 import com.ai.orchestrator.config.AIClientFactory;
 import com.ai.orchestrator.config.AIConfiguration;
+import com.ai.orchestrator.config.HotReloadConfigManager;
 import com.ai.orchestrator.config.YamlConfigLoader;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;

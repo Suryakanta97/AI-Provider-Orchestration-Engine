@@ -5,6 +5,7 @@ import com.ai.orchestrator.core.TokenUsageTracker;
 import com.ai.orchestrator.exception.PoolExhaustedException;
 import com.ai.orchestrator.exception.ProviderException;
 import com.ai.orchestrator.provider.AIProvider;
+import com.ai.orchestrator.storage.QuotaStore;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -12,6 +13,9 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 public class AIClient {
+
+    public void applyReload(List<AIProvider> providers, Mode mode, int cooldown) {
+    }
 
     public enum Mode {
         MANUAL,
@@ -26,7 +30,7 @@ public class AIClient {
     private final ProviderHealthManager healthManager;
     private final TokenUsageTracker usageTracker;
 
-    public AIClient(List<AIProvider> providers, Mode mode, int rateLimitCooldownSeconds) {
+    public AIClient(List<AIProvider> providers, Mode mode, int rateLimitCooldownSeconds, QuotaStore quotaStore) {
         if (providers == null || providers.isEmpty()) {
             throw new IllegalArgumentException("At least one AI provider is required");
         }
@@ -141,11 +145,11 @@ public class AIClient {
         throw new PoolExhaustedException(failures);
     }
 
-    public List> getProviderStatus() {
+    public List getProviderStatus() {
         return healthManager.snapshot();
     }
 
-    public List> getUsageSummary() {
+    public List getUsageSummary() {
         return usageTracker.snapshot();
     }
 

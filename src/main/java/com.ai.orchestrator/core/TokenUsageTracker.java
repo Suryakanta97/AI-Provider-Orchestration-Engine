@@ -29,8 +29,8 @@ public class TokenUsageTracker {
         summary.requests.incrementAndGet();
     }
 
-    public List> snapshot() {
-        List> result = new ArrayList<>();
+    public List snapshot() {
+        List result = new ArrayList<>();
         for (UsageSummary u : usageMap.values()) {
             long in = u.inputTokens.get();
             long out = u.outputTokens.get();

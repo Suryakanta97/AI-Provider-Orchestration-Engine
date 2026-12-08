@@ -187,9 +187,9 @@ public class H2QuotaStore implements QuotaStore {
     }
 
     @Override
-    public synchronized List> getHealthSnapshot(Instant now) {
+    public synchronized List getHealthSnapshot(Instant now) {
         String sql = "SELECT provider_id, account_id, status, cooldown_until, last_error FROM ai_account_quota ORDER BY account_id";
-        List> rows = new ArrayList<>();
+        List rows = new ArrayList<>();
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
@@ -221,13 +221,13 @@ public class H2QuotaStore implements QuotaStore {
     }
 
     @Override
-    public synchronized List> getUsageSnapshot() {
+    public synchronized List getUsageSnapshot() {
         String sql = """
                 SELECT provider_id, account_id, request_count, input_tokens, output_tokens
                 FROM ai_account_quota
                 ORDER BY account_id
                 """;
-        List> rows = new ArrayList<>();
+        List rows = new ArrayList<>();
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {

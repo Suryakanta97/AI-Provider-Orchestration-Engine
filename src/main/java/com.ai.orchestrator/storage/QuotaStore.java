@@ -20,7 +20,7 @@ public interface QuotaStore {
 
     void resetAll();
 
-    List> getHealthSnapshot(Instant now);
+    List getHealthSnapshot(Instant now);
 
-    List> getUsageSnapshot();
+    List getUsageSnapshot();
 }

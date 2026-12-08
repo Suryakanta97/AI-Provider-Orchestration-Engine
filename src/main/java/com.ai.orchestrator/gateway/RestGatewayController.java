@@ -3,6 +3,7 @@ package com.ai.orchestrator.gateway;
 import com.ai.orchestrator.AIClient;
 import com.ai.orchestrator.AIRequest;
 import com.ai.orchestrator.AIResponse;
+import com.ai.orchestrator.config.HotReloadConfigManager;
 import com.ai.orchestrator.exception.PoolExhaustedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -22,8 +23,9 @@ public class RestGatewayController {
     private final AIClient aiClient;
     private final ExecutorService streamExecutor = Executors.newCachedThreadPool();
 
-    public RestGatewayController(AIClient aiClient) {
+    public RestGatewayController(AIClient aiClient, HotReloadConfigManager hotReloadConfigManager) {
         this.aiClient = aiClient;
+        this.hotReloadConfigManager = hotReloadConfigManager;
     }
 
     public record ChatRequest(String prompt, String model, Integer maxOutputTokens) {}
@@ -77,7 +79,7 @@ public class RestGatewayController {
     }
 
     @PostMapping("/switch")
-    public ResponseEntity> switchMode(@RequestBody SwitchRequest req) {
+    public ResponseEntity switchMode(@RequestBody SwitchRequest req) {
         if (req.mode() != null && !req.mode().isBlank()) {
             aiClient.setMode(AIClient.Mode.valueOf(req.mode().trim().toUpperCase()));
         }
@@ -91,17 +93,17 @@ public class RestGatewayController {
     }
 
     @GetMapping("/status")
-    public List> status() {
+    public List status() {
         return aiClient.getProviderStatus();
     }
 
     @GetMapping("/usage")
-    public List> usage() {
+    public List usage() {
         return aiClient.getUsageSummary();
     }
 
     @PostMapping("/reset")
-    public List> reset() {
+    public List reset() {
         aiClient.resetHealth();
         return aiClient.getProviderStatus();
     }
@@ -111,7 +113,7 @@ public class RestGatewayController {
 // In constructor: inject HotReloadConfigManager alongside AIClient
 
     @PostMapping("/reload")
-    public ResponseEntity> reloadConfig() {
+    public ResponseEntity reloadConfig() {
         try {
             hotReloadConfigManager.reloadNow();
             return ResponseEntity.ok(Map.of(
